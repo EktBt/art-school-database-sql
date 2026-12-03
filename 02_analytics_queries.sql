@@ -1,6 +1,32 @@
 USE ArtSchool;
 
-/* 1. Группировка по датам занятий, где средняя продолжительность занятий превышает все остальные */
+/* 1. Вывести названия курсов с базовым уровнем. */
+SELECT CourseName
+FROM Courses
+WHERE Level = 'Базовый';
+
+/* 2. Вывести, сколько каждый студент посещает курсов. */
+SELECT 
+    StudentID, 
+    COUNT(*) AS CoursesCount
+FROM Enrollments
+WHERE Status IN ('Зачислен', 'Продолжил')
+GROUP BY StudentID;
+
+/* 3. Вывести расписание на определенную дату (17 сентября 2025) с учителями. */
+SELECT 
+    l.Topic,
+    s.Audience,
+    s.StartTime,
+    t.FirstName,
+    t.LastName
+FROM Lessons l
+INNER JOIN Schedule s ON l.LessonID = s.LessonID
+INNER JOIN CourseTeacher ct ON s.CourseTeacherID = ct.CourseTeacherID
+INNER JOIN Teachers t ON ct.TeacherID = t.TeacherID
+WHERE CAST(l.LessonDate AS DATE) = '2025-09-17';
+
+/* 4. Группировка по датам занятий, где средняя продолжительность занятий превышает все остальные */
 SELECT 
     CAST(L.LessonDate AS DATE) AS Дата, 
     AVG(DATEDIFF(MINUTE, S.StartTime, S.EndTime)) AS [Средняя продолжительность]
@@ -14,7 +40,7 @@ HAVING AVG(DATEDIFF(MINUTE, S.StartTime, S.EndTime)) >= ALL (
     GROUP BY CAST(L2.LessonDate AS DATE)
 );
 
-/* 2. Вывести стаж каждого преподавателя */
+/* 5. Вывести стаж каждого преподавателя */
 SELECT 
     FirstName AS Фамилия, 
     MiddleName AS Имя, 
@@ -26,7 +52,7 @@ SELECT
     ) AS [Стаж на 13.12.2025]
 FROM Teachers;
 
-/* 3. Вывести курс, на котором учится больше всего студентов */
+/* 6. Вывести курс, на котором учится больше всего студентов */
 SELECT 
     C.CourseID AS [Номер курса], 
     C.CourseName AS [Название курса], 
